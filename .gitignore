@@ -1,0 +1,12 @@
+*.gs
+google_sheets_script.js
+backend/
+sheets-backend/
+public/
+node_modules/
+bun.lock
+bun.lockb
+.env
+.env.local
+.DS_Store
+CLAUDE.md
