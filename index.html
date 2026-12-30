@@ -5192,7 +5192,7 @@ function renderCats() {
   if (!box) return;
   box.innerHTML = "";
   if (!COMPANIES.length) {
-    box.textContent = lang === "ku" ? "بۆ بارکردنی کۆمپانیاکان، لە ڕێکخستنەکان پەیوەندی بکە." : "Connect in Settings to load your companies.";
+    box.innerHTML = '<span style="grid-column:1/-1">' + (lang === "ku" ? "بۆ بارکردنی کۆمپانیاکان، لە ڕێکخستنەکان پەیوەندی بکە." : "Connect in Settings to load your companies.") + "</span>";
   }
   COMPANIES.forEach(c => {
     const isSel = (c === cat);
