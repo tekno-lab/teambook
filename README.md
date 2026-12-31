@@ -41,6 +41,12 @@ The app connects to a Google Sheet via Google Apps Script for persistent transac
    - **Who has access**: `Anyone`
 4. Click **Deploy** and copy the **Web app URL** (`.../exec`).
 
+### Staff logins
+
+In the Setup tab, add one row per person from row 13: **name**, **login key** (8 or more characters) and **Yes/No** for recording expenses. Running `setup` fills in missing keys. Each person enters the script address and their own key in the app's Settings. Names must be different from each other.
+
+Staff see a **Team** screen: check in and out, overtime, extra tasks and leave requests. The manager approves or declines leave there.
+
 ### Receipts by email
 
 Receipts are not stored in Drive. The script emails each PDF to the address in the Setup tab (B5) with the subject `[Teambook <Company>] ...`.

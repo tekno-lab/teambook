@@ -62,6 +62,12 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
+.v-line{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.v-line .v-desc{grid-column:1/-1}
+.lines-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.team-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.team-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+#pTeam .form-group{margin-bottom:10px}
 html,body{margin:0;padding:0;height:100%}
 body{
   background:var(--bg);
@@ -2272,14 +2278,16 @@ dialog.dlg-live-scanner {
       </div>
     </div>
 
-    <div class="form-group input-amount-wrap">
-      <label for="fAmount" id="lblFAmount">Amount <span class="cur" id="fAmountCur"></span></label>
-      <input id="fAmount" class="amount" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0">
-    </div>
-
     <div class="form-group">
-      <label for="fDesc" id="lblFDesc">Expense Description</label>
-      <textarea id="fDesc" dir="auto" placeholder="What was this expense for?"></textarea>
+      <label id="lblLines">Voucher lines</label>
+      <div id="vLines"></div>
+      <div class="lines-foot">
+        <button type="button" class="btn small" id="btnAddLine">+ Add line</button>
+        <strong><span id="lblLinesTotal">Total</span> <span id="linesTotal">0</span> <span class="cur" id="fAmountCur"></span></strong>
+      </div>
+      <!-- Totals of the lines; saving, drafts and the summary read these -->
+      <input id="fAmount" type="hidden">
+      <textarea id="fDesc" hidden></textarea>
     </div>
 
     <!-- In-flow Action Dock at bottom of form -->
@@ -2488,6 +2496,47 @@ dialog.dlg-live-scanner {
     <div id="delReq"></div>
     <div class="card" id="cashSum"></div>
   </section>
+  <section id="pTeam" class="panel" hidden>
+    <div id="staffTools">
+      <div class="card">
+        <h4 data-tm="clock"></h4>
+        <div class="form-group"><input id="tmClockNote" dir="auto" maxlength="300" data-tm-ph="note"></div>
+        <div class="team-grid">
+          <button type="button" class="btn primary" data-clock="in" data-tm="Check in"></button>
+          <button type="button" class="btn primary" data-clock="out" data-tm="Check out"></button>
+          <button type="button" class="btn" data-clock="early_in" data-tm="Early check in"></button>
+          <button type="button" class="btn" data-clock="early_out" data-tm="Early check out"></button>
+        </div>
+      </div>
+      <form class="card" id="fOt">
+        <h4 data-tm="overtime"></h4>
+        <div class="row">
+          <div class="form-group"><input name="date" type="date" required></div>
+          <div class="form-group"><input name="hours" type="number" min="0.25" max="24" step="0.25" required data-tm-ph="hours"></div>
+        </div>
+        <div class="form-group"><input name="note" dir="auto" maxlength="300" data-tm-ph="note"></div>
+        <button class="btn primary" data-tm="send"></button>
+      </form>
+      <form class="card" id="fTask">
+        <h4 data-tm="task"></h4>
+        <div class="form-group"><input name="date" type="date" required></div>
+        <div class="form-group"><textarea name="task" dir="auto" maxlength="500" required data-tm-ph="taskWhat"></textarea></div>
+        <button class="btn primary" data-tm="send"></button>
+      </form>
+      <form class="card" id="fLeave">
+        <h4 data-tm="leaveAsk"></h4>
+        <div class="row">
+          <div class="form-group"><select name="type"><option value="days" data-tm="Days"></option><option value="hours" data-tm="Hours"></option></select></div>
+          <div class="form-group"><input name="count" type="number" min="0.5" step="0.5" required data-tm-ph="howMany"></div>
+        </div>
+        <div class="form-group"><input name="date" type="date" required></div>
+        <div class="form-group"><input name="note" dir="auto" maxlength="300" data-tm-ph="note"></div>
+        <button class="btn primary" data-tm="send"></button>
+      </form>
+    </div>
+    <div class="card" id="tmLeaveCard"><h4 data-tm="pending"></h4><div id="tmPending"></div></div>
+    <div class="card"><h4 data-tm="recent"></h4><div id="tmList"></div></div>
+  </section>
 </main>
 
 
@@ -2572,6 +2621,13 @@ dialog.dlg-live-scanner {
         <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
       </div>
       <span id="lblTabCash">Cash</span>
+    </button>
+    <button role="tab" class="tab-btn" id="tabTeam" aria-selected="false" hidden>
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <span data-tm="team">Team</span>
+      <span class="tab-badge" id="teamCount" hidden>0</span>
     </button>
   </div>
 </nav>
@@ -4990,8 +5046,8 @@ $("#btnGal").onclick = () => $("#inGal").click();
 $("#inCam").onchange = async e => { const files = [...e.target.files]; e.target.value = ""; if (files.length) await processUploadedFiles(files); };
 $("#inGal").onchange = async e => { const files = [...e.target.files]; e.target.value = ""; if (files.length) await processUploadedFiles(files); };
 
-$("#btnDateToday").onclick = () => { $("#fDate").value = today(); };
-$("#btnDateYest").onclick = () => { $("#fDate").value = yesterday(); };
+$("#btnDateToday").onclick = () => { $("#fDate").value = today(); renderLines(); };
+$("#btnDateYest").onclick = () => { $("#fDate").value = yesterday(); renderLines(); };
 
 /* ---------- Client-side PDF Generation ---------- */
 async function buildPdf(blobs) {
@@ -5107,6 +5163,9 @@ async function refresh() {
       currency: j.currency || "IQD",
       companies: serverCompanies,
       categories: COMPANIES,
+      staffName: j.staffName || "",
+      canExpense: !!j.canExpense,
+      team: j.team || null,
       at: iso()
     };
     cacheSave();
@@ -5178,13 +5237,66 @@ async function syncNow(manual) {
 }
 
 /* ---------- Form, Drafts & Submit ---------- */
+const blankLine = () => ({ description: "", amount: "", date: "" }); // date "" = the voucher date
+let vLines = [blankLine()];
+const usedLines = () => vLines.filter(l => l.description.trim() || l.amount);
+const lineAmount = l => parseFloat(String(l.amount).replace(/,/g, "")) || 0;
+
+function syncLines() {
+  const used = usedLines();
+  const total = +used.reduce((a, l) => a + lineAmount(l), 0).toFixed(2);
+  $("#fAmount").value = total ? String(total) : "";
+  $("#fDesc").value = used.map(l => l.description.trim()).filter(Boolean).join("; ");
+  $("#linesTotal").textContent = fmt(total);
+  updateFormSummary();
+}
+
+function renderLines() {
+  const ku = lang === "ku";
+  const box = $("#vLines");
+  box.innerHTML = "";
+  $("#lblLines").textContent = ku ? "دێڕەکانی پسوڵە" : "Voucher lines";
+  $("#lblLinesTotal").textContent = ku ? "کۆ" : "Total";
+  $("#btnAddLine").textContent = ku ? "+ دێڕێک زیاد بکە" : "+ Add line";
+  vLines.forEach((l, i) => {
+    const row = document.createElement("div");
+    row.className = "v-line";
+    row.innerHTML = '<input class="v-desc" dir="auto" maxlength="500"><input class="v-amt" type="text" inputmode="decimal" autocomplete="off"><input class="v-date" type="date"><button type="button" class="btn small">✕</button>';
+    const [desc, amt, date, del] = row.children;
+    desc.placeholder = (ku ? "وەسف " : "Description ") + (i + 1);
+    amt.placeholder = t("amount");
+    desc.setAttribute("aria-label", desc.placeholder);
+    amt.setAttribute("aria-label", amt.placeholder + " " + (i + 1));
+    date.setAttribute("aria-label", (ku ? "بەرواری دێڕ " : "Line date ") + (i + 1));
+    del.setAttribute("aria-label", (ku ? "سڕینەوەی دێڕ " : "Remove line ") + (i + 1));
+    desc.value = l.description;
+    amt.value = l.amount ? formatThousands(l.amount, true) : "";
+    date.value = l.date || $("#fDate").value;
+    del.hidden = vLines.length === 1;
+    enforceNumericOnly(amt, true, true);
+    desc.addEventListener("input", () => { l.description = desc.value; desc.classList.remove("field-error-soft"); syncLines(); });
+    amt.addEventListener("input", () => { l.amount = amt.value.replace(/,/g, ""); amt.classList.remove("field-error-soft"); syncLines(); });
+    date.addEventListener("change", () => { l.date = date.value === $("#fDate").value ? "" : date.value; });
+    del.onclick = () => { vLines.splice(i, 1); renderLines(); };
+    box.appendChild(row);
+  });
+  syncLines();
+}
+$("#btnAddLine").onclick = () => {
+  vLines.push(blankLine());
+  renderLines();
+  $("#vLines").lastElementChild.querySelector(".v-desc").focus();
+};
+$("#fDate").addEventListener("change", () => renderLines());
+
 const form = () => ({
   category: cat,
   date: $("#fDate").value,
   voucher: $("#fVoucher").value.trim(),
   amount: $("#fAmount").value.replace(/,/g, "").trim(),
   description: $("#fDesc").value.trim(),
-  note: ($("#fNote") ? $("#fNote").value.trim() : "")
+  note: ($("#fNote") ? $("#fNote").value.trim() : ""),
+  lines: usedLines().map(l => ({ description: l.description.trim(), amount: l.amount ? String(lineAmount(l)) : "", date: l.date || $("#fDate").value }))
 });
 
 function renderCats() {
@@ -5254,6 +5366,8 @@ function resetForm() {
   $("#fDate").value = today();
   $("#editBanner").hidden = true;
   clearFormValidationErrors();
+  vLines = [blankLine()];
+  renderLines();
   updateCompanyTheme();
   renderCats();
   drawPages();
@@ -5307,26 +5421,17 @@ function validateExpenseForm(forSubmission) {
     missing.push(lang === "ku" ? "ژمارەی پسوڵە" : "Voucher Number");
   }
 
-  // 5. Amount
-  const amt = parseFloat(f.amount);
-  if (!(amt > 0)) {
-    const el = $("#fAmount");
-    if (el) {
-      el.classList.add("field-error-soft");
-      if (!firstEl) firstEl = el;
-    }
-    missing.push(lang === "ku" ? "بڕی پارە" : "Amount");
-  }
-
-  // 6. Description
-  if (!f.description || !f.description.trim()) {
-    const el = $("#fDesc");
-    if (el) {
-      el.classList.add("field-error-soft");
-      if (!firstEl) firstEl = el;
-    }
-    missing.push(lang === "ku" ? "وەسفی خەرجی" : "Description");
-  }
+  // 5. Every filled line needs an amount and a description (extra blank rows are ignored)
+  const rowEls = document.querySelectorAll("#vLines .v-line");
+  const badAmount = [], badDesc = [];
+  vLines.forEach((l, i) => {
+    if (!l.description.trim() && !l.amount && usedLines().length) return;
+    if (!(lineAmount(l) > 0)) badAmount.push(rowEls[i].querySelector(".v-amt"));
+    if (!l.description.trim()) badDesc.push(rowEls[i].querySelector(".v-desc"));
+  });
+  [...badDesc, ...badAmount].forEach(el => { el.classList.add("field-error-soft"); if (!firstEl) firstEl = el; });
+  if (badAmount.length) missing.push(lang === "ku" ? "بڕی پارە" : "Amount");
+  if (badDesc.length) missing.push(lang === "ku" ? "وەسفی خەرجی" : "Description");
 
   if (missing.length > 0) {
     navigator.vibrate?.([40, 60, 40]);
@@ -5403,15 +5508,15 @@ $("#btnDraft").onclick = async () => {
     if (lbl) lbl.textContent = tSaving;
     if (lblIn) lblIn.textContent = tSaving;
 
-    const old = editId ? local.find(i => i.id === editId) : null, t = iso();
+    const old = editId ? local.find(i => i.id === editId) : null, now = iso();
     const it = Object.assign({}, old || {}, f, {
       id: editId || newId(),
       status: "draft",
       pageData: await serPages(),
       pageCount: pages.length,
       thumb: pages[0] ? render(pages[0], 160).toDataURL("image/jpeg", 0.6) : "",
-      updatedAt: t,
-      createdAt: old ? old.createdAt : t,
+      updatedAt: now,
+      createdAt: old ? old.createdAt : now,
       error: ""
     });
     await dbPut(it);
@@ -5474,8 +5579,10 @@ async function editDraft(it) {
   cat = it.category || "";
   $("#fDate").value = it.date || today();
   $("#fVoucher").value = it.voucher || "";
-  $("#fAmount").value = formatThousands(it.amount || "", true);
-  $("#fDesc").value = it.description || "";
+  vLines = it.lines && it.lines.length
+    ? it.lines.map(l => ({ description: l.description || "", amount: l.amount || "", date: l.date === it.date ? "" : (l.date || "") }))
+    : [{ description: it.description || "", amount: it.amount || "", date: "" }];
+  renderLines();
   if ($("#fNote")) $("#fNote").value = it.note || "";
   for (const pd of it.pageData || []) {
     try {
@@ -5513,7 +5620,7 @@ $("#btnSubmit").onclick = async () => {
     : "";
 
   const c = compute();
-  if (settings().warnOver && c.balance - amt < 0 && !confirm("This exceeds your balance (" + fmt(c.balance) + " " + c.currency + "). Submit anyway?")) {
+  if (role !== "staff" && settings().warnOver && c.balance - amt < 0 && !confirm("This exceeds your balance (" + fmt(c.balance) + " " + c.currency + "). Submit anyway?")) {
     return;
   }
 
@@ -5718,6 +5825,7 @@ async function uploadItem(it) {
     amount: Number(it.amount),
     description: it.description,
     note: it.note || "",
+    lines: it.lines,
     pages: it.pageCount,
     by: settings().name || "User",
     file: { base64: await b64(it.pdf) }
@@ -7260,12 +7368,22 @@ if ($("#batchList")) {
 }
 
 function applyRole() {
-  const m = isManager();
-  $("#tabReport").hidden = m;
+  const m = isManager(), s = role === "staff";
+  const money = !s || !!data.canExpense;
+  $("#tabNew").hidden = !money;
+  $("#tabExp").hidden = !money;
+  $("#tabLedger").hidden = s;
+  $("#tabReport").hidden = m || s;
   $("#tabBatches").hidden = !m;
   $("#tabCash").hidden = !m;
-  if (m && curTab === "report") showTab("batches");
-  if (!m && (curTab === "cash" || curTab === "batches")) showTab("new");
+  $("#tabTeam").hidden = !(m || s);
+  $("#bal").hidden = s; // staff never see the cash balance
+  if (s) {
+    if (["ledger", "report", "batches", "cash"].includes(curTab) || (!money && curTab !== "team")) showTab("team");
+  } else {
+    if (m && curTab === "report") showTab("batches");
+    if (!m && (curTab === "cash" || curTab === "batches" || curTab === "team")) showTab("new");
+  }
   if ($("#mgrCats")) { $("#mgrCats").hidden = !m; $("#mgrCats").style.display = m ? "block" : "none"; }
   if ($("#mgrTools")) { $("#mgrTools").hidden = !m; $("#mgrTools").style.display = m ? "flex" : "none"; }
   if ($("#mgrTools2")) { $("#mgrTools2").hidden = !m; $("#mgrTools2").style.display = m ? "flex" : "none"; }
@@ -7288,6 +7406,7 @@ function renderAll() {
   renderReport();
   renderBatches();
   renderCash();
+  renderTeam();
   applyRole();
   renderConn();
   updateConnectionStatus();
@@ -7302,6 +7421,7 @@ if (btnLang) {
     localStorage.setItem("app_lang", lang);
     applyLang();
     renderAll();
+    renderLines();
   };
 }
 
@@ -7310,6 +7430,93 @@ const btnGlobalSync = $("#btnGlobalSyncNow");
 if (btnGlobalSync) btnGlobalSync.onclick = () => uploadPending();
 $("#btnRefresh").onclick = () => syncNow(true);
 
+/* ---------- Team: attendance, overtime, tasks, leave ---------- */
+const TM = {
+  en: { team: "Team", clock: "Check in / out", note: "Note (optional)", "Check in": "Check in", "Check out": "Check out",
+    "Early check in": "Early check in", "Early check out": "Early check out", overtime: "Overtime", hours: "Hours",
+    task: "Extra task", taskWhat: "What did you do?", leaveAsk: "Ask for leave", Days: "Days", Hours: "Hours", howMany: "How many",
+    send: "Send", pending: "Leave waiting for you", recent: "Recent", leave: "Leave", approve: "Approve", decline: "Decline",
+    Pending: "Waiting", Approved: "Approved", Declined: "Declined", none: "Nothing yet.", saved: "Saved.", offline: "You are offline. Try again when connected." },
+  ku: { team: "تیم", clock: "هاتن / ڕۆیشتن", note: "تێبینی (ئارەزوومەندانە)", "Check in": "هاتن", "Check out": "ڕۆیشتن",
+    "Early check in": "هاتنی زوو", "Early check out": "ڕۆیشتنی زوو", overtime: "کاتی زیادە", hours: "کاتژمێر",
+    task: "کاری زیادە", taskWhat: "چیت کرد؟", leaveAsk: "داوای مۆڵەت", Days: "ڕۆژ", Hours: "کاتژمێر", howMany: "چەند",
+    send: "ناردن", pending: "مۆڵەتە چاوەڕوانەکان", recent: "دواترینەکان", leave: "مۆڵەت", approve: "پەسەندکردن", decline: "ڕەتکردنەوە",
+    Pending: "چاوەڕوانە", Approved: "پەسەندکرا", Declined: "ڕەتکرایەوە", none: "هیچ نییە.", saved: "پاشەکەوتکرا.", offline: "ئۆفلاینیت. کاتێک پەیوەست بوویت دووبارە هەوڵ بدە." }
+};
+const tm = k => TM[lang === "ku" ? "ku" : "en"][k] || k;
+
+function renderTeam() {
+  document.querySelectorAll("[data-tm]").forEach(el => { el.textContent = tm(el.dataset.tm); });
+  document.querySelectorAll("[data-tm-ph]").forEach(el => { el.placeholder = tm(el.dataset.tmPh); el.setAttribute("aria-label", el.placeholder); });
+  const mgr = isManager();
+  $("#staffTools").hidden = role !== "staff";
+  $("#tmLeaveCard").hidden = !mgr;
+
+  const team = data.team || { attendance: [], overtime: [], tasks: [], leave: [] };
+  const pending = team.leave.filter(l => l.status === "Pending");
+  $("#teamCount").textContent = pending.length;
+  $("#teamCount").hidden = !(mgr && pending.length);
+
+  const leaveText = l => tm("leave") + ": " + l.count + " " + tm(l.type) + " · " + l.date + (l.note ? " · " + l.note : "");
+  const none = '<p class="hint">' + esc(tm("none")) + "</p>";
+  $("#tmPending").innerHTML = pending.map(l =>
+    '<div class="team-row"><div><strong>' + esc(l.name) + "</strong><br>" + esc(leaveText(l)) + "</div><div>" +
+    '<button type="button" class="btn small primary" data-leave="' + esc(l.id) + '" data-ok="1">' + esc(tm("approve")) + "</button> " +
+    '<button type="button" class="btn small" data-leave="' + esc(l.id) + '" data-ok="">' + esc(tm("decline")) + "</button></div></div>"
+  ).join("") || none;
+
+  const time = at => at ? new Date(at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+  const rows = [
+    ...team.attendance.map(a => ({ ...a, when: time(a.at), text: tm(a.type) + (a.note ? " · " + a.note : "") })),
+    ...team.overtime.map(o => ({ ...o, when: o.date, text: tm("overtime") + ": " + o.hours + " " + tm("Hours") + (o.note ? " · " + o.note : "") })),
+    ...team.tasks.map(k => ({ ...k, when: k.date, text: tm("task") + ": " + k.task })),
+    ...team.leave.filter(l => !(mgr && l.status === "Pending")).map(l => ({ ...l, when: tm(l.status), text: leaveText(l) }))
+  ].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 50);
+  $("#tmList").innerHTML = rows.map(r =>
+    '<div class="team-row"><div>' + (mgr ? "<strong>" + esc(r.name) + "</strong> · " : "") + esc(r.text) + '</div><small>' + esc(r.when) + "</small></div>"
+  ).join("") || none;
+}
+
+// A retry after a timeout reuses the ID, so the script cannot record the same entry twice.
+const teamIds = {};
+async function teamSend(action, kind, payload, btn) {
+  if (!navigator.onLine) { toast(tm("offline"), 5000); return false; }
+  btn.disabled = true;
+  teamIds[kind] = teamIds[kind] || newId();
+  try {
+    await api(action, { id: teamIds[kind], ...payload });
+    delete teamIds[kind];
+    toast(tm("saved"));
+    await syncNow();
+    return true;
+  } catch (e) {
+    toast(e.message, 5000);
+    return false;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+document.querySelectorAll("[data-clock]").forEach(btn => {
+  btn.onclick = async () => {
+    const note = $("#tmClockNote");
+    if (await teamSend("clock", "clock-" + btn.dataset.clock, { type: btn.dataset.clock, note: note.value }, btn)) note.value = "";
+  };
+});
+[["#fOt", "addOvertime"], ["#fTask", "addTask"], ["#fLeave", "requestLeave"]].forEach(([sel, action]) => {
+  const formEl = $(sel);
+  formEl.onsubmit = async e => {
+    e.preventDefault();
+    if (!await teamSend(action, action, Object.fromEntries(new FormData(formEl)), formEl.querySelector("button"))) return;
+    formEl.reset();
+    formEl.querySelector('input[type="date"]').value = today();
+  };
+});
+$("#tmPending").onclick = e => {
+  const btn = e.target.closest("[data-leave]");
+  if (btn) teamSend("decideLeave", "leave-" + btn.dataset.leave + btn.dataset.ok, { id: btn.dataset.leave, approve: !!btn.dataset.ok }, btn);
+};
+
 /* ---------- Navigation & Tabs ---------- */
 const TABS = {
   new: ["pNew", "tabNew"],
@@ -7317,7 +7524,8 @@ const TABS = {
   ledger: ["pLedger", "tabLedger"],
   report: ["pReport", "tabReport"],
   batches: ["pBatches", "tabBatches"],
-  cash: ["pCash", "tabCash"]
+  cash: ["pCash", "tabCash"],
+  team: ["pTeam", "tabTeam"]
 };
 
 function showTab(t) {
@@ -7340,7 +7548,7 @@ function showTab(t) {
     const nav = $("nav.mobile-nav");
     if (nav) { nav.style.backgroundColor = ""; nav.style.borderTop = ""; }
   }
-  if (t === "ledger" || t === "report" || t === "cash" || t === "batches") syncNow();
+  if (t === "ledger" || t === "report" || t === "cash" || t === "batches" || t === "team") syncNow();
 }
 for (const k in TABS) $("#" + TABS[k][1]).onclick = () => showTab(k);
 
@@ -7351,7 +7559,7 @@ function renderConn() {
   const isKu = (lang === "ku");
   el.textContent = !connected()
     ? (isKu ? "ناونیشانی سکریپت و کلیل بنووسە، دواتر پشکنینی پەیوەندی دابگرە." : "Enter the script address and key, then tap Test connection.")
-    : role ? (isKu ? ("پەیوەستکراوە وەک " + (role === "manager" ? "بەڕێوەبەر (دەسەڵاتی تەواو)" : "بەکارهێنەری خەرجی") + ".") : ("Connected as " + (role === "manager" ? "Manager (Full Access)" : "Expense User") + "."))
+    : role ? (isKu ? ("پەیوەستکراوە وەک " + (role === "manager" ? "بەڕێوەبەر (دەسەڵاتی تەواو)" : role === "staff" ? (data.staffName || "") : "بەکارهێنەری خەرجی") + ".") : ("Connected as " + (role === "manager" ? "Manager (Full Access)" : role === "staff" ? (data.staffName || "Staff") : "Expense User") + "."))
     : (isKu ? "ڕێکخستنەکان پاشەکەوت کران. پشکنینی پەیوەندی دابگرە بۆ دڵنیابوونەوە." : "Settings saved. Tap Test connection to verify.");
   const m = isManager();
   if ($("#mgrTools")) { $("#mgrTools").hidden = !m; $("#mgrTools").style.display = m ? "flex" : "none"; }
@@ -7419,12 +7627,13 @@ $("#btnTest").onclick = async () => {
     await refresh();
     renderAll();
     const isMgr = role === "manager";
+    const who = role === "staff" ? (data.staffName || "") : "";
     el.style.background = "var(--ok-bg)";
     el.style.color = "var(--ok)";
     el.innerHTML = isKu
-      ? `✅ <strong>پەیوەستبوون سەرکەوتوو بوو!</strong> ڕۆڵ: <strong>${isMgr ? "بەڕێوەبەر (دەسەڵاتی تەواو)" : "بەکارهێنەری خەرجی"}</strong> · دراو: <strong>${esc(cur())}</strong>`
-      : `✅ <strong>Connected successfully!</strong> Role: <strong>${isMgr ? "Manager (Full Access)" : "Expense User"}</strong> · Currency: <strong>${esc(cur())}</strong>`;
-    toast(isKu ? ("پەیوەست بوو وەک " + (isMgr ? "بەڕێوەبەر" : "بەکارهێنەری خەرجی")) : ("Connected as " + (isMgr ? "Manager" : "Expense User")));
+      ? `✅ <strong>پەیوەستبوون سەرکەوتوو بوو!</strong> ڕۆڵ: <strong>${esc(who || (isMgr ? "بەڕێوەبەر (دەسەڵاتی تەواو)" : "بەکارهێنەری خەرجی"))}</strong> · دراو: <strong>${esc(cur())}</strong>`
+      : `✅ <strong>Connected successfully!</strong> Role: <strong>${esc(who || (isMgr ? "Manager (Full Access)" : "Expense User"))}</strong> · Currency: <strong>${esc(cur())}</strong>`;
+    toast(isKu ? ("پەیوەست بوو وەک " + (who || (isMgr ? "بەڕێوەبەر" : "بەکارهێنەری خەرجی"))) : ("Connected as " + (who || (isMgr ? "Manager" : "Expense User"))));
     updateConnectionStatus("ok");
   } catch (e) {
     el.style.background = "var(--bad-bg)";
@@ -7652,6 +7861,8 @@ async function start2() {
   loadBatches();
   $("#fDate").value = today();
   $("#cDate").value = today();
+  renderLines();
+  document.querySelectorAll('#pTeam input[type="date"]').forEach(el => { el.value = today(); });
   updateConnectionStatus();
   updatePwaUi();
   fillSettings();
