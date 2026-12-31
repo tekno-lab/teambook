@@ -2108,7 +2108,7 @@ dialog.dlg-live-scanner {
     </div>
     <div style="display:flex;flex-direction:column;justify-content:center;line-height:1.15;">
       <h1 id="appTitle">Teambook</h1>
-      <span class="app-version" id="appVersion">v3.2.1</span>
+      <span class="app-version" id="appVersion">v3.2.2</span>
     </div>
   </div>
   <button class="btn-lang" id="btnLang" aria-label="Language Toggle" title="Switch English / کوردی" type="button">
@@ -2333,6 +2333,7 @@ dialog.dlg-live-scanner {
 
   <!-- TAB: LEDGER -->
   <section id="pLedger" class="panel" hidden>
+    <h3 class="cat-label" id="lblLedger">Ledger</h3>
     <div class="seg noprint" style="margin-top:0;margin-bottom:12px;">
       <button class="btn small" id="btnLedgerCsv" type="button">Download CSV</button>
       <button class="btn small" id="btnLedgerPrint" type="button">Print / PDF</button>
@@ -2574,12 +2575,6 @@ dialog.dlg-live-scanner {
       <span id="lblTabExp">Expenses</span>
       <span class="tab-badge" id="expCount" hidden>0</span>
     </button>
-    <button role="tab" class="tab-btn" id="tabLedger" aria-selected="false">
-      <div class="tab-icon">
-        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      </div>
-      <span id="lblTabLedger">Ledger</span>
-    </button>
     <button role="tab" class="tab-btn" id="tabReport" aria-selected="false">
       <div class="tab-icon">
         <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -2747,6 +2742,9 @@ dialog.dlg-live-scanner {
     <div class="dlg-header">
       <h3 id="lblSetTitle">App Settings</h3>
       <button class="close-btn" id="btnSetClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="seg" id="setLedger" style="margin:0 0 16px;">
+      <button class="btn small" id="btnOpenLedger" type="button">Ledger</button>
     </div>
     <div class="form-group">
       <label for="sName" id="lblSName">Your Name</label>
@@ -3350,7 +3348,7 @@ function applyLang() {
   // Tabs
   if ($("#lblTabNew")) $("#lblTabNew").textContent = t("tabNew");
   if ($("#lblTabExp")) $("#lblTabExp").textContent = t("tabExp");
-  if ($("#lblTabLedger")) $("#lblTabLedger").textContent = t("tabLedger");
+  $("#btnOpenLedger").textContent = $("#lblLedger").textContent = t("tabLedger");
   if ($("#lblTabReport")) $("#lblTabReport").textContent = t("tabReport");
   if ($("#lblTabBatches")) $("#lblTabBatches").textContent = t("tabBatches");
   if ($("#lblTabCash")) $("#lblTabCash").textContent = t("tabCash");
@@ -7337,7 +7335,7 @@ function applyRole() {
   const money = !s || !!data.canExpense;
   $("#tabNew").hidden = !money;
   $("#tabExp").hidden = !money;
-  $("#tabLedger").hidden = s;
+  $("#setLedger").hidden = s;
   $("#tabReport").hidden = m || s;
   $("#tabBatches").hidden = !m;
   $("#tabCash").hidden = !m;
@@ -7486,7 +7484,7 @@ $("#tmPending").onclick = e => {
 const TABS = {
   new: ["pNew", "tabNew"],
   exp: ["pExp", "tabExp"],
-  ledger: ["pLedger", "tabLedger"],
+  ledger: ["pLedger"], // no bottom tab: opened from Settings
   report: ["pReport", "tabReport"],
   batches: ["pBatches", "tabBatches"],
   cash: ["pCash", "tabCash"],
@@ -7498,7 +7496,7 @@ function showTab(t) {
   document.body.dataset.tab = t;
   for (const k in TABS) {
     $("#" + TABS[k][0]).hidden = k !== t;
-    $("#" + TABS[k][1]).setAttribute("aria-selected", String(k === t));
+    if (TABS[k][1]) $("#" + TABS[k][1]).setAttribute("aria-selected", String(k === t));
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
   if (t === "new") {
@@ -7516,7 +7514,8 @@ function showTab(t) {
   }
   if (t === "ledger" || t === "report" || t === "cash" || t === "batches" || t === "team") syncNow();
 }
-for (const k in TABS) $("#" + TABS[k][1]).onclick = () => showTab(k);
+for (const k in TABS) if (TABS[k][1]) $("#" + TABS[k][1]).onclick = () => showTab(k);
+$("#btnOpenLedger").onclick = () => { $("#dSet").close(); showTab("ledger"); };
 
 /* ---------- Settings Dialog ---------- */
 function renderConn() {
