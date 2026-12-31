@@ -70,8 +70,8 @@ document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: da
 :root:not([data-theme="dark"]) .i-sun, :root[data-theme="dark"] .i-moon{display:none}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
-/* The full cash breakdown only on the New tab, so other tabs start with their own content */
-body[data-tab]:not([data-tab="new"]) .bal-breakdown{display:none}
+/* The cash breakdown only on New and Cash, so other tabs start with their own content */
+body[data-tab]:not([data-tab="new"]):not([data-tab="cash"]) .bal-breakdown{display:none}
 #sName:read-only{opacity:.65}
 .v-line{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .v-line .v-desc{grid-column:1/-1}
@@ -270,38 +270,6 @@ header h1{
   backdrop-filter:blur(4px);
 }
 
-/* Executive Manager Dashboard styles */
-.exec-hero{
-  background:linear-gradient(135deg, #06392a 0%, #0d5c44 100%);
-  color:#fff;
-  border-radius:16px;
-  padding:16px 18px;
-  margin-bottom:12px;
-  box-shadow:0 4px 14px rgba(7, 67, 50, 0.2);
-}
-.exec-hero .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:0.6px;opacity:0.85;font-weight:700}
-.exec-hero .val{font-size:30px;font-weight:800;margin:4px 0 2px;letter-spacing:-0.5px;font-variant-numeric:tabular-nums}
-.exec-hero .sub{font-size:12px;opacity:0.8}
-.exec-3cards{
-  display:grid;
-  grid-template-columns:1fr 1fr 1fr;
-  gap:8px;
-  margin-bottom:14px;
-}
-.exec-stat-box{
-  background:var(--surface-sub);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:10px 8px;
-  display:flex;
-  flex-direction:column;
-}
-.exec-stat-box.in-hand{border-left:3.5px solid #10b981}
-.exec-stat-box.held{border-left:3.5px solid #f59e0b}
-.exec-stat-box.spent{border-left:3.5px solid #ef4444}
-.exec-stat-box .title{font-size:10.5px;font-weight:750;color:var(--muted);text-transform:uppercase;letter-spacing:0.2px}
-.exec-stat-box .amt{font-size:14px;font-weight:800;color:var(--ink);margin:4px 0 2px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.exec-stat-box .pct{font-size:10.5px;color:var(--muted);font-weight:600}
 .btn-icon{
   background:var(--surface-sub);
   border:1px solid var(--line);
@@ -1778,18 +1746,6 @@ dialog.dlg-live-scanner {
 }
 
 /* Executive Manager Stat Boxes in RTL */
-[dir="rtl"] .exec-stat-box.in-hand {
-  border-left: 1px solid var(--line);
-  border-right: 3.5px solid #10b981;
-}
-[dir="rtl"] .exec-stat-box.held {
-  border-left: 1px solid var(--line);
-  border-right: 3.5px solid #f59e0b;
-}
-[dir="rtl"] .exec-stat-box.spent {
-  border-left: 1px solid var(--line);
-  border-right: 3.5px solid #ef4444;
-}
 
 /* PWA Banner border in RTL */
 [dir="rtl"] .pwa-banner {
@@ -2152,7 +2108,7 @@ dialog.dlg-live-scanner {
     </div>
     <div style="display:flex;flex-direction:column;justify-content:center;line-height:1.15;">
       <h1 id="appTitle">Teambook</h1>
-      <span class="app-version" id="appVersion">v3.2.0</span>
+      <span class="app-version" id="appVersion">v3.2.1</span>
     </div>
   </div>
   <button class="btn-lang" id="btnLang" aria-label="Language Toggle" title="Switch English / کوردی" type="button">
@@ -6539,10 +6495,6 @@ function renderRecentCashMovements() {
 
 function renderCash() {
   const c = compute(), box = $("#cashSum");
-  const tot = c.received;
-  const pInHand = tot > 0 ? ((c.cashLeft / tot) * 100).toFixed(0) : 0;
-  const pHeld = tot > 0 ? ((c.balance / tot) * 100).toFixed(0) : 0;
-  const pSpent = tot > 0 ? ((c.spent / tot) * 100).toFixed(0) : 0;
   const isKu = (lang === "ku");
 
   box.innerHTML = `
@@ -6551,36 +6503,6 @@ function renderCash() {
       <button type="button" class="btn small primary" id="btnGoNewExpense">${isKu ? "+ خەرجی نوێ" : "+ Record Expense"}</button>
     </div>
     
-    <div class="exec-hero">
-      <div class="lbl">${isKu ? "کۆی نەختینەی ڕاکێشراو لە کۆمپانیا" : "Total Cash Drawn from Company"}</div>
-      <div class="val">${fmt(c.received)} <small style="font-size:16px;">${esc(cur())}</small></div>
-      <div class="sub">${isKu ? "کۆی ئەو پارەیەی لە هەژماری کۆمپانیاوە بۆ نەختینەی دەست ڕاکێشراوە" : "Total funds withdrawn from company account into petty cash system"}</div>
-    </div>
-
-    <div class="exec-3cards">
-      <div class="exec-stat-box in-hand">
-        <span class="title">${isKu ? "لە بەردەست" : "In Hand"}</span>
-        <span class="amt">${fmt(c.cashLeft)}</span>
-        <span class="pct">${pInHand}% ${isKu ? "ی راکێشراو" : "of drawn"}</span>
-      </div>
-      <div class="exec-stat-box held">
-        <span class="title">${isKu ? "لای بەکارهێنەر" : "Held by User"}</span>
-        <span class="amt">${fmt(c.balance)}</span>
-        <span class="pct">${pHeld}% ${isKu ? "ی راکێشراو" : "of drawn"}</span>
-      </div>
-      <div class="exec-stat-box spent">
-        <span class="title">${isKu ? "خەرجکراو" : "Spent"}</span>
-        <span class="amt">${fmt(c.spent)}</span>
-        <span class="pct">${pSpent}% ${isKu ? "ی راکێشراو" : "of drawn"}</span>
-      </div>
-    </div>
-
-    <div class="bal-breakdown-bar" style="margin-bottom:14px;">
-      <div class="seg in-hand" style="width:${pInHand}%" title="${isKu ? "لە بەردەست" : "In Hand"} (${pInHand}%)"></div>
-      <div class="seg held" style="width:${pHeld}%" title="${isKu ? "لای بەکارهێنەر" : "Held by User"} (${pHeld}%)"></div>
-      <div class="seg spent" style="width:${pSpent}%" title="${isKu ? "خەرجکراو" : "Spent by User"} (${pSpent}%)"></div>
-    </div>
-
     <table style="margin-top:10px;">
       <tr><td>${isKu ? "١. کۆی وەرگیراو لە کۆمپانیا" : "1. Total Received from Company"}</td><td class="n"><b>+${fmt(c.received)}</b></td></tr>
       <tr><td>${isKu ? "٢. لێدەرکردنی پێدراو بە بەکارهێنەر (خاوێن)" : "2. Less Paid to Expense User (net)"}</td><td class="n">−${fmt(c.paid)}</td></tr>
