@@ -41,6 +41,10 @@ The app connects to a Google Sheet via Google Apps Script for persistent transac
    - **Who has access**: `Anyone`
 4. Click **Deploy** and copy the **Web app URL** (`.../exec`).
 
+### Usernames
+
+To set the name for the manager key or the expense user key, type it in the Setup tab beside the key (**C6** manager, **C7** expense user). The app shows that name and stops the person changing it. Leave the cell empty to let them type their own.
+
 ### Staff logins
 
 In the Setup tab, add one row per person from row 13: **name**, **login key** (8 or more characters) and **Yes/No** for recording expenses. Running `setup` fills in missing keys. Each person enters the script address and their own key in the app's Settings. Names must be different from each other.
