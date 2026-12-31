@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#08503b">
+<meta name="theme-color" content="#ffffff">
+<script>
+// Set the theme before anything paints: the saved choice, otherwise the device's
+(function(){var t=null;try{t=localStorage.getItem("tb_theme")}catch(e){}
+document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Teambook: expense tracker, receipt scanner, ledger, and claims manager">
@@ -35,8 +40,8 @@
   --elevated-shadow:0 12px 28px -4px rgba(15, 23, 20, 0.1), 0 4px 10px -2px rgba(15, 23, 20, 0.04);
   color-scheme:light;
 }
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
+@media screen{
+  :root[data-theme="dark"]{
     --bg:#0c120f;
     --surface:#151e19;
     --surface-sub:#1c2621;
@@ -62,6 +67,11 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none !important}
+:root:not([data-theme="dark"]) .i-sun, :root[data-theme="dark"] .i-moon{display:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important;scroll-behavior:auto !important}}
+/* The full cash breakdown only on the New tab, so other tabs start with their own content */
+body[data-tab]:not([data-tab="new"]) .bal-breakdown{display:none}
 #sName:read-only{opacity:.65}
 .v-line{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .v-line .v-desc{grid-column:1/-1}
@@ -78,7 +88,6 @@ body{
   display:flex;
   flex-direction:column;
   overscroll-behavior-y:none;
-  transition:background-color 0.4s ease;
 }
 
 /* App Header */
@@ -92,7 +101,7 @@ header{
   border-bottom:1px solid var(--line);
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:8px;
   padding:calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
   transition:all 0.2s ease;
 }
@@ -231,6 +240,7 @@ header h1{
 .bal-breakdown-bar .seg{
   height:100%;
   transition:width 0.4s ease;
+  margin:0;
 }
 .bal-breakdown-bar .seg.in-hand{background:#34d399}
 .bal-breakdown-bar .seg.held{background:#fbbf24}
@@ -296,14 +306,15 @@ header h1{
   background:var(--surface-sub);
   border:1px solid var(--line);
   color:var(--ink);
-  width:38px;
-  height:38px;
+  width:40px;
+  height:40px;
   border-radius:12px;
   display:flex;
   align-items:center;
   justify-content:center;
   cursor:pointer;
   transition:all 0.15s ease;
+  flex-shrink:0;
 }
 .btn-icon:active{transform:scale(0.94);background:var(--line-sub)}
 .btn-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -425,7 +436,7 @@ main{
 .cats button{
   background:var(--surface);
   border:none;
-  outline:none;
+  outline:revert;
   color:var(--ink);
   border-radius:12px;
   padding:10px 4px;
@@ -448,7 +459,7 @@ main{
   background:var(--accent);
   border:none;
   outline:none;
-  color:#ffffff;
+  color:var(--accent-ink);
   box-shadow:0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
@@ -465,6 +476,7 @@ label .cur{font-size:12px;color:var(--muted);font-weight:500}
 input, textarea, select{
   width:100%;
   font:inherit;
+  font-size:16px;
   color:var(--ink);
   background:var(--surface);
   border:1.5px solid var(--line);
@@ -497,9 +509,10 @@ textarea{min-height:86px;resize:vertical}
   color:var(--muted);
   font-size:12px;
   font-weight:600;
-  padding:4px 9px;
+  padding:6px 12px;
   border-radius:8px;
   cursor:pointer;
+  min-height:36px;
 }
 .date-quick-btn:active{background:var(--line);color:var(--ink)}
 
@@ -559,7 +572,7 @@ textarea{min-height:86px;resize:vertical}
   color:var(--bad);
 }
 .btn.small{
-  min-height:38px;
+  min-height:40px;
   padding:6px 12px;
   font-size:13px;
   border-radius:10px;
@@ -685,7 +698,7 @@ textarea{min-height:86px;resize:vertical}
   border-radius:14px;
   border:none;
   background:var(--accent);
-  color:#ffffff;
+  color:var(--accent-ink);
   font-size:15px;
   font-weight:750;
   letter-spacing:0.15px;
@@ -871,7 +884,7 @@ nav button.tab-btn[hidden]{display:none}
   position:absolute;
   top:4px;
   right:calc(50% - 20px);
-  background:var(--bad);
+  background:#b91c1c;
   color:#fff;
   font-size:10px;
   font-weight:750;
@@ -992,8 +1005,8 @@ dialog::backdrop{
   background:var(--surface-sub);
   border:1px solid var(--line);
   color:var(--muted);
-  width:32px;
-  height:32px;
+  width:40px;
+  height:40px;
   border-radius:50%;
   display:flex;
   align-items:center;
@@ -1079,7 +1092,7 @@ dialog.dlg-choice {
 }
 .choice-card-icon.upload-icon {
   background: var(--accent);
-  color: #fff;
+  color:var(--accent-ink);
 }
 .choice-card-body {
   flex: 1;
@@ -1431,7 +1444,7 @@ dialog.dlg-live-scanner {
 }
 .scanner-mode-chip.active {
   background: var(--accent);
-  color: #ffffff;
+  color:var(--accent-ink);
 }
 
 /* Floating Bottom Controls */
@@ -1560,7 +1573,7 @@ dialog.dlg-live-scanner {
   transform:translateX(-50%);
   top:calc(18px + env(safe-area-inset-top, 0px));
   background:color-mix(in srgb, var(--ink) 95%, transparent);
-  color:#ffffff;
+  color:var(--surface);
   padding:12px 22px;
   border-radius:99px;
   font-size:14.5px;
@@ -1582,9 +1595,9 @@ dialog.dlg-live-scanner {
 
 
 .btn.icon-btn{
-  min-height:36px;
-  width:36px;
-  height:36px;
+  min-height:40px;
+  width:40px;
+  height:40px;
   padding:0;
   border-radius:10px;
   display:inline-flex;
@@ -1614,6 +1627,9 @@ dialog.dlg-live-scanner {
   gap:4px;
   transition:all 0.15s ease;
   flex-shrink:0;
+  min-height:40px;
+  min-width:40px;
+  justify-content:center;
 }
 .btn-lang:hover{
   border-color:var(--accent);
@@ -1627,7 +1643,6 @@ dialog.dlg-live-scanner {
   line-height:1;
   margin-top:2px;
   letter-spacing:0.3px;
-  opacity:0.85;
 }
 
 /* Expenses Filters (Collapsible) */
@@ -1657,7 +1672,7 @@ dialog.dlg-live-scanner {
 }
 .filter-active-badge{
   background:var(--accent);
-  color:#ffffff;
+  color:var(--accent-ink);
   font-size:11px;
   font-weight:750;
   padding:1px 7px;
@@ -1844,9 +1859,9 @@ dialog.dlg-live-scanner {
   color: var(--ok);
 }
 .global-sync-bar.error {
-  background: var(--danger-bg);
-  border-bottom-color: var(--danger);
-  color: var(--danger);
+  background: var(--bad-bg);
+  border-bottom-color: var(--bad);
+  color: var(--bad);
 }
 .global-sync-content {
   width: min(100%, 720px);
@@ -1886,8 +1901,8 @@ dialog.dlg-live-scanner {
   display: none;
 }
 .btn-sync-action {
-  background: currentColor;
-  color: #fff;
+  background:var(--accent);
+  color:var(--accent-ink);
   border: none;
   font-size: 11.5px;
   font-weight: 750;
@@ -1908,7 +1923,7 @@ dialog.dlg-live-scanner {
   color: #fff;
 }
 .global-sync-bar.error .btn-sync-action {
-  background: var(--danger);
+  background: var(--bad);
   color: #fff;
 }
 
@@ -2137,11 +2152,15 @@ dialog.dlg-live-scanner {
     </div>
     <div style="display:flex;flex-direction:column;justify-content:center;line-height:1.15;">
       <h1 id="appTitle">Teambook</h1>
-      <span class="app-version" id="appVersion">v3.1.0</span>
+      <span class="app-version" id="appVersion">v3.2.0</span>
     </div>
   </div>
   <button class="btn-lang" id="btnLang" aria-label="Language Toggle" title="Switch English / کوردی" type="button">
     <span id="langTxt">KU</span>
+  </button>
+  <button class="btn-icon" id="btnTheme" type="button" aria-label="Dark mode" aria-pressed="false">
+    <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
   </button>
   <span class="net-pill" id="net" title="Connection status. Tap to view" style="cursor:pointer;">
     <span class="dot"></span>
@@ -2233,7 +2252,7 @@ dialog.dlg-live-scanner {
     </div>
 
     <div class="banner" id="editBanner" hidden style="background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <span id="lblEditBanner">✏️ Editing saved draft</span>
+      <span id="lblEditBanner">Editing saved draft</span>
       <button id="btnNewForm" type="button" class="btn small">Discard & New</button>
     </div>
 
@@ -2259,7 +2278,7 @@ dialog.dlg-live-scanner {
       
       <div id="pages" class="pages"></div>
       <div id="pagesEmpty" class="empty">
-        📸 Take clear photos of your paper receipt.<br>One photo per page.
+        Take clear photos of your paper receipt.<br>One photo per page.
       </div>
     </div>
 
@@ -2322,7 +2341,7 @@ dialog.dlg-live-scanner {
     <div class="exp-filters noprint" id="expFilters">
       <div class="exp-filters-head" id="expFiltersToggle" style="cursor:pointer;user-select:none;">
         <div style="display:flex;align-items:center;gap:8px;">
-          <span class="exp-filters-title" id="lblFilterTitle">🔍 Filter Expenses</span>
+          <span class="exp-filters-title" id="lblFilterTitle">Filter Expenses</span>
           <span class="filter-active-badge" id="filterActiveBadge" hidden>0</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -2805,7 +2824,7 @@ dialog.dlg-live-scanner {
       <div style="display:flex;gap:6px;align-items:center;">
         <input id="newCatInput" placeholder="New company name" style="flex:1;">
         <input id="newCatColor" type="color" value="#fee2e2" title="Company Color" style="width:38px;height:38px;padding:2px;border-radius:8px;border:1.5px solid var(--line);cursor:pointer;">
-        <button type="button" class="btn small primary" id="btnAddCatBtn">➕ Add</button>
+        <button type="button" class="btn small primary" id="btnAddCatBtn">+ Add</button>
       </div>
     </div>
     <div class="seg" style="margin-top:16px;">
@@ -2890,7 +2909,7 @@ const COMPANY_PALETTES = {
   "#fee2e2": { softBg: "#fef2f2", border: "#fca5a5", text: "#991b1b", badge: "#fee2e2", accent: "#dc2626" },
   "#f3e8ff": { softBg: "#faf5ff", border: "#d8b4fe", text: "#6b21a8", badge: "#f3e8ff", accent: "#9333ea" },
   "#dbeafe": { softBg: "#eff6ff", border: "#93c5fd", text: "#1e40af", badge: "#dbeafe", accent: "#2563eb" },
-  "#d1fae5": { softBg: "#f0fdfa", border: "#99f6e4", text: "#115e59", badge: "#ccfbf1", accent: "#0d9488" }
+  "#d1fae5": { softBg: "#f0fdfa", border: "#99f6e4", text: "#115e59", badge: "#ccfbf1", accent: "#0f766e" }
 };
 
 function getCompanyPalette(name) {
@@ -2920,7 +2939,7 @@ function updateCompanyTheme() {
   const main = $("main");
 
   if (pal && cat) {
-    const bg = pal.softBg;
+    const bg = "color-mix(in srgb, " + pal.accent + " 8%, var(--surface))";
     document.documentElement.style.backgroundColor = bg;
     document.documentElement.style.setProperty("--bg", bg);
     document.body.style.backgroundColor = bg;
@@ -3008,7 +3027,7 @@ const I18N = {
     note: "Note (optional)",
     receiptPhotos: "Receipt Photos",
     noPhotosYet: "No photos yet",
-    noPhotosHint: "📸 Take clear photos of your paper receipt.<br>One photo per page.",
+    noPhotosHint: "Take clear photos of your paper receipt.<br>One photo per page.",
     takePhoto: "Auto-Scan Document",
     gallery: "Gallery",
     saveDraft: "Save Draft",
@@ -3022,7 +3041,7 @@ const I18N = {
     choiceDraftDesc: "Keep locally on this device. You can edit and upload it later.",
     choiceUploadTitle: "Submit & Upload to Sheet",
     choiceUploadDesc: "Compile receipt PDF and sync directly to Google Sheets.",
-    filterExpenses: "🔍 Filter Expenses",
+    filterExpenses: "Filter Expenses",
     fromDate: "From Date",
     toDate: "To Date",
     from: "From",
@@ -3113,7 +3132,7 @@ const I18N = {
     pwaIosStep1Desc: "In Safari's toolbar at the bottom of the screen, tap the Share icon (square with arrow pointing up ⎋).",
     pwaIosStep2Title: "Tap \"Add to Home Screen\"",
     pwaIosStep2Desc: "Scroll down the share options and tap Add to Home Screen, then tap Add in the top-right corner.",
-    editingDraftBanner: "✏️ Editing saved draft",
+    editingDraftBanner: "Editing saved draft",
     discardNew: "Discard & New",
     recordCashMovement: "Record Cash Movement",
     recordCashHint: "Recorded directly into Received or Paid sheet using manager key.",
@@ -3191,7 +3210,7 @@ const I18N = {
     note: "تێبینی (ئارەزوومەندانە)",
     receiptPhotos: "وێنەکانی پسوڵە",
     noPhotosYet: "هێشتا وێنە نییە",
-    noPhotosHint: "📸 وێنەیەکی روونی پسوڵەکەت بگرە.<br>بۆ هەر پەڕەیەک یەک وێنە.",
+    noPhotosHint: "وێنەیەکی روونی پسوڵەکەت بگرە.<br>بۆ هەر پەڕەیەک یەک وێنە.",
     takePhoto: "سکانی خۆکاری پسوڵە",
     gallery: "گەلەری",
     saveDraft: "پاشەکەوتی ڕەشنووس",
@@ -3205,7 +3224,7 @@ const I18N = {
     choiceDraftDesc: "لەناو ئامێرەکەتدا دەمێنێتەوە بۆ ئەوەی دواتر دەستکاری بکەیت.",
     choiceUploadTitle: "تۆمارکردن و ناردن بۆ شیت",
     choiceUploadDesc: "دروستکردنی PDF و ناردنی راستەوخۆ بۆ گووگڵ شیت.",
-    filterExpenses: "🔍 فلتەرکردنی خەرجییەکان",
+    filterExpenses: "فلتەرکردنی خەرجییەکان",
     fromDate: "لە بەرواری",
     toDate: "تا بەرواری",
     from: "لە",
@@ -3296,7 +3315,7 @@ const I18N = {
     pwaIosStep1Desc: "لە شریتی خوارەوەی وێبگەڕی Safari، پەنجە بنێ لە نیشانەی هاوبەشکردن (چوارگۆشە بە تیرێکی بەرەو سەرەوە ⎋).",
     pwaIosStep2Title: "پەنجە بنێ لە 'Add to Home Screen'",
     pwaIosStep2Desc: "بڕۆ بەرەو خوارەوە لە لیستەکەدا و پەنجە بنێ لە Add to Home Screen، پاشان پەنجە بنێ لە Add لە بەشی سەرەوەی دەستە ڕاست.",
-    editingDraftBanner: "✏️ دەستکاریکردنی ڕەشنووس",
+    editingDraftBanner: "دەستکاریکردنی ڕەشنووس",
     discardNew: "پاشگەزبوونەوە و نوێ",
     recordCashMovement: "تۆمارکردنی جوڵەی نەختینە",
     recordCashHint: "راستەوخۆ لە شیتی وەرگیراو یان دراو تۆمار دەکرێت بە کلیلی بەڕێوەبەر.",
@@ -3337,7 +3356,25 @@ const I18N = {
 
 const t = k => (I18N[lang] && I18N[lang][k]) || (I18N.en && I18N.en[k]) || k;
 
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('meta[name="theme-color"]').content = theme === "dark" ? "#151e19" : "#ffffff";
+  $("#btnTheme").setAttribute("aria-pressed", String(theme === "dark"));
+}
+$("#btnTheme").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  // Choosing what the device already uses goes back to following the device
+  if (next === (darkQuery.matches ? "dark" : "light")) localStorage.removeItem("tb_theme");
+  else localStorage.setItem("tb_theme", next);
+  setTheme(next);
+};
+darkQuery.addEventListener("change", () => { if (!localStorage.getItem("tb_theme")) setTheme(darkQuery.matches ? "dark" : "light"); });
+setTheme(document.documentElement.dataset.theme);
+
 function applyLang() {
+  $("#btnTheme").title = lang === "ku" ? "ڕووکاری تاریک" : "Dark mode";
+  $("#btnTheme").setAttribute("aria-label", $("#btnTheme").title);
   const isKu = (lang === "ku");
   document.documentElement.lang = isKu ? "ku" : "en";
   document.documentElement.dir = isKu ? "rtl" : "ltr";
@@ -3469,7 +3506,7 @@ function applyLang() {
   if ($("#lblMgrCompanies")) $("#lblMgrCompanies").textContent = t("manageCompanies");
   if ($("#lblMgrCompaniesHint")) $("#lblMgrCompaniesHint").textContent = t("manageCompaniesHint");
   if ($("#newCatInput")) $("#newCatInput").placeholder = t("newCompPlaceholder");
-  if ($("#btnAddCatBtn")) $("#btnAddCatBtn").textContent = "➕ " + t("addCompany");
+  if ($("#btnAddCatBtn")) $("#btnAddCatBtn").textContent = "+ " + t("addCompany");
   if ($("#btnSetSave")) $("#btnSetSave").textContent = t("saveClose");
   if ($("#lblClearCache")) $("#lblClearCache").textContent = t("clearCache");
 
@@ -4935,7 +4972,7 @@ async function processUploadedFiles(files) {
     const f = files[idx];
     try {
       const raw = await loadRawImage(f);
-      toast(lang === "ku" ? "🔍 پشکنینی لێوارەکانی بەڵگەنامە…" : "🔍 Auto-detecting document edges…", 1400);
+      toast(lang === "ku" ? "پشکنینی لێوارەکانی بەڵگەنامە…" : "Auto-detecting document edges…", 1400);
       const corners = await detectDocCorners(raw);
 
       // Open the interactive scanner modal
@@ -5319,7 +5356,6 @@ function renderCats() {
     b.setAttribute("role", "radio");
     b.setAttribute("aria-checked", String(isSel));
     b.style.border = "none";
-    b.style.outline = "none";
     if (pal) {
       if (isSel) {
         b.style.backgroundColor = pal.accent;
@@ -5881,8 +5917,8 @@ function updateGlobalSyncBar(explicitSuccess) {
     if (icon) icon.textContent = "✓";
     if (txt) {
       txt.textContent = lang === "ku"
-        ? "✓ هەموو خەرجییەکان هاوکاتکران لەگەڵ گووگڵ شیت"
-        : "✓ All expenses synced with Google Sheets";
+        ? "هەموو خەرجییەکان هاوکاتکران لەگەڵ گووگڵ شیت"
+        : "All expenses synced with Google Sheets";
     }
     syncBarHideTimeout = setTimeout(() => {
       bar.hidden = true;
@@ -6017,12 +6053,13 @@ function renderBreakdownBar(c) {
   $("#segHeld").style.width = pHeld.toFixed(1) + "%";
   $("#segSpent").style.width = pSpent.toFixed(1) + "%";
 
-  $("#pctInHandTxt").textContent = pInHand.toFixed(0) + "% (" + fmt(c.cashLeft) + ")";
-  $("#pctHeldTxt").textContent = pHeld.toFixed(0) + "% (" + fmt(c.balance) + ")";
-  $("#pctSpentTxt").textContent = pSpent.toFixed(0) + "% (" + fmt(c.spent) + ")";
+  $("#pctInHandTxt").textContent = pInHand.toFixed(0) + "%";
+  $("#pctHeldTxt").textContent = pHeld.toFixed(0) + "%";
+  $("#pctSpentTxt").textContent = pSpent.toFixed(0) + "%";
 
   const accounted = c.cashLeft + c.balance + c.spent;
   const match = Math.abs(accounted - tot) < 0.01;
+  $("#balReconBadge").hidden = match;   // only worth showing when the figures disagree
   $("#balReconBadge").innerHTML = match
     ? (lang === "ku"
         ? `✓ ١٠٠٪ هاوسەنگە: کۆی راکێشراو (${fmt(tot)}) = لە بەردەست (${fmt(c.cashLeft)}) + لای بەکارهێنەر (${fmt(c.balance)}) + خەرجکراو (${fmt(c.spent)})`
@@ -6511,7 +6548,7 @@ function renderCash() {
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
       <h4 style="margin:0;">${isKu ? "یەکلاییکردنەوەی نەختینەی کۆمپانیا" : "Company Cash Reconciliation"}</h4>
-      <button type="button" class="btn small primary" id="btnGoNewExpense">${isKu ? "➕ خەرجی نوێ" : "➕ Record Expense"}</button>
+      <button type="button" class="btn small primary" id="btnGoNewExpense">${isKu ? "+ خەرجی نوێ" : "+ Record Expense"}</button>
     </div>
     
     <div class="exec-hero">
@@ -6522,17 +6559,17 @@ function renderCash() {
 
     <div class="exec-3cards">
       <div class="exec-stat-box in-hand">
-        <span class="title">${isKu ? "🏢 لە بەردەست" : "🏢 In Hand"}</span>
+        <span class="title">${isKu ? "لە بەردەست" : "In Hand"}</span>
         <span class="amt">${fmt(c.cashLeft)}</span>
         <span class="pct">${pInHand}% ${isKu ? "ی راکێشراو" : "of drawn"}</span>
       </div>
       <div class="exec-stat-box held">
-        <span class="title">${isKu ? "👤 لای بەکارهێنەر" : "👤 Held by User"}</span>
+        <span class="title">${isKu ? "لای بەکارهێنەر" : "Held by User"}</span>
         <span class="amt">${fmt(c.balance)}</span>
         <span class="pct">${pHeld}% ${isKu ? "ی راکێشراو" : "of drawn"}</span>
       </div>
       <div class="exec-stat-box spent">
-        <span class="title">${isKu ? "🧾 خەرجکراو" : "🧾 Spent"}</span>
+        <span class="title">${isKu ? "خەرجکراو" : "Spent"}</span>
         <span class="amt">${fmt(c.spent)}</span>
         <span class="pct">${pSpent}% ${isKu ? "ی راکێشراو" : "of drawn"}</span>
       </div>
@@ -6737,8 +6774,9 @@ function renderCatChips() {
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.textContent = "✕";
-      delBtn.style.cssText = "background:none;border:none;color:var(--bad);cursor:pointer;padding:0 2px;font-weight:bold;margin-left:4px;";
+      delBtn.style.cssText = "background:none;border:none;color:inherit;cursor:pointer;min-width:28px;min-height:28px;padding:0;font-weight:bold;margin-left:2px;";
       delBtn.title = "Delete " + c;
+      delBtn.setAttribute("aria-label", delBtn.title);
       delBtn.onclick = async () => {
         if (!confirm("Delete company '" + c + "' from Google Sheet?")) return;
         try {
@@ -7535,6 +7573,7 @@ const TABS = {
 
 function showTab(t) {
   curTab = t;
+  document.body.dataset.tab = t;
   for (const k in TABS) {
     $("#" + TABS[k][0]).hidden = k !== t;
     $("#" + TABS[k][1]).setAttribute("aria-selected", String(k === t));

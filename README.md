@@ -41,6 +41,10 @@ The app connects to a Google Sheet via Google Apps Script for persistent transac
    - **Who has access**: `Anyone`
 4. Click **Deploy** and copy the **Web app URL** (`.../exec`).
 
+### Light and dark mode
+
+The app follows the device. The sun/moon button in the header switches it; switching back to what the device uses makes it follow the device again.
+
 ### Usernames
 
 To set the name for the manager key or the expense user key, type it in the Setup tab beside the key (**C6** manager, **C7** expense user). The app shows that name and stops the person changing it. Leave the cell empty to let them type their own.
